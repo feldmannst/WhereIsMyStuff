@@ -64,7 +64,7 @@
 <body>
 <main>
   <h1>Pantry Finder</h1>
-  <p class="sub">Find where something is stored. Sample list, not the real pantry yet.</p>
+  <p class="sub">Find where something is stored. Sample: one shelf unit so far.</p>
 
   <div class="sticky">
     <div class="searchrow">
@@ -73,7 +73,7 @@
     </div>
     <div class="tabs">
       <button id="tab-items" type="button" aria-pressed="true">A to Z</button>
-      <button id="tab-boxes" type="button" aria-pressed="false">By box</button>
+      <button id="tab-boxes" type="button" aria-pressed="false">By spot</button>
     </div>
   </div>
 
@@ -87,21 +87,18 @@
 // Each item is "Name" or "Name | note" (the note shows in smaller text).
 const UPDATED = "December 24, 2026";
 const LOCATIONS = [
-  { name: "Shelf 1", where: "Metal shelf, top", items: [
-    "Canned tomatoes", "Tomato sauce", "Canned corn", "Green beans | canned",
-    "Chicken noodle soup", "Cream of mushroom soup", "Chicken broth"
+  { name: "Top shelf", where: "Black shelf unit, top", items: [
+    "Serving platters", "Food storage containers"
   ]},
-  { name: "Box 1", where: "Floor, left of the door", items: [
-    "Spaghetti", "Elbow macaroni", "Egg noodles", "White rice", "Instant mashed potatoes"
+  { name: "Middle shelf", where: "Black shelf unit, middle", items: [
+    "Tomato soup | Campbell's", "Green beans | French style, canned", "Beef broth | carton",
+    "Vegetable broth | carton", "Pumpkin | canned, for pie", "Pineapple juice | Dole cans",
+    "Salt | Morton iodized, big box"
   ]},
-  { name: "Box 2", where: "Floor, under the window", items: [
-    "Flour", "Sugar", "Brown sugar", "Baking powder", "Cake mix", "Chocolate chips"
-  ]},
-  { name: "Box 3", where: "On top of Box 2", items: [
-    "Crackers", "Granola bars", "Popcorn", "Peanut butter", "Jelly | grape and strawberry"
-  ]},
-  { name: "Box 4", where: "Back corner", items: [
-    "Paper towels", "Napkins", "Foil", "Zip bags | gallon and sandwich"
+  { name: "Bottom shelf", where: "Black shelf unit, bottom", items: [
+    "Potatoes | whole, canned", "Tomato soup | Campbell's", "Cream of mushroom soup | with roasted garlic",
+    "Evaporated milk | Carnation", "Sloppy Joe sauce", "Cherry pie filling",
+    "Water chestnuts", "Beef barley soup | Progresso", "Pretzel rods | big jars"
   ]}
 ];
 // ---------------------------------------------------------------------------
