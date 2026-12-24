@@ -3,187 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pantry Finder</title>
-<meta name="claude:search" content="A pantry finder page: a large-print list of food items and the numbered box or shelf where each one is stored. Type in the search box or scroll the alphabetical list, or switch to see what is inside each box. A simple home inventory or pantry location list for a phone.">
+<meta name="color-scheme" content="light">
+<title>Pantry Room Map</title>
+<meta name="claude:search" content="A large-print map of a pantry storage room, drawn as a floor plan with numbered, color-coded spots for each kind of food and supply. Below the map is a numbered key and an A to Z list saying which spot holds each thing. A printable room map or storage guide for a phone or a sheet on the door.">
 <style>
-  :root {
-    --bg: #fbf8f1; --card: #ffffff; --ink: #1c1a17; --muted: #5f5a52;
-    --line: #ddd6c8; --accent: #1f5f4a; --accent-ink: #ffffff; --chip: #e6f0ea;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #171614; --card: #22201d; --ink: #f3efe6; --muted: #b3ab9d;
-      --line: #3a3732; --accent: #7fd1b0; --accent-ink: #10231c; --chip: #23382f;
-    }
-  }
+  :root { --ink: #1c1a17; --muted: #5a554d; --line: #d8d1c3; --bg: #fbf8f1; --card: #ffffff; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 20px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 32px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 16px; font-size: 18px; }
-  .sticky { position: sticky; top: 0; background: var(--bg); padding: 8px 0 12px; z-index: 2; }
-  .searchrow { display: flex; gap: 8px; }
-  #q {
-    flex: 1; min-width: 0; font: inherit; font-size: 24px; padding: 14px 16px;
-    border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+  main { max-width: 760px; margin: 0 auto; padding: 20px 14px 48px; }
+  h1 { font-size: 32px; margin: 0 0 4px; }
+  h2 { font-size: 26px; margin: 32px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 18px; }
+  svg { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  svg text { font-family: inherit; fill: var(--ink); }
+  .zone { cursor: pointer; }
+  ol.key { list-style: none; margin: 0; padding: 0; }
+  .key li {
+    display: flex; gap: 14px; align-items: flex-start; background: var(--card);
+    border: 1px solid var(--line); border-left-width: 10px; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 8px; scroll-margin-top: 12px;
   }
-  #q:focus { outline: none; border-color: var(--accent); }
-  #clear {
-    font: inherit; font-size: 20px; font-weight: 600; padding: 0 18px; border-radius: 12px;
-    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  .key li.hit { outline: 4px solid var(--ink); }
+  .num {
+    flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: #fff;
+    font-weight: 700; font-size: 24px; display: flex; align-items: center; justify-content: center;
   }
-  .tabs { display: flex; gap: 8px; margin-top: 10px; }
-  .tabs button {
-    flex: 1; font: inherit; font-weight: 600; padding: 12px 8px; border-radius: 12px;
-    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  .kname { font-size: 23px; font-weight: 700; display: block; }
+  .kwhere { display: block; color: var(--muted); font-size: 18px; }
+  .kitems { display: block; font-size: 19px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  td { padding: 11px 14px; border-top: 1px solid var(--line); font-size: 21px; vertical-align: middle; }
+  tr:first-child td { border-top: 0; }
+  td.spot { text-align: right; white-space: nowrap; font-weight: 700; }
+  td.spot .num { display: inline-flex; width: 38px; height: 38px; font-size: 20px; vertical-align: middle; margin-left: 6px; }
+  footer { color: var(--muted); font-size: 16px; margin-top: 24px; }
+  @media print {
+    body { background: #fff; font-size: 13px; }
+    main { max-width: none; padding: 0; }
+    h1 { font-size: 22px; } h2 { font-size: 16px; margin: 12px 0 6px; }
+    .sub, footer { font-size: 11px; margin-bottom: 6px; }
+    svg { width: 62%; margin: 0 auto; border-radius: 0; }
+    ol.key { columns: 2; column-gap: 10px; }
+    .key li { break-inside: avoid; padding: 5px 8px; margin-bottom: 4px; border-left-width: 6px; gap: 8px; }
+    .num { width: 24px; height: 24px; font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kname { font-size: 14px; } .kwhere, .kitems { font-size: 11px; }
+    .lookup { break-before: page; }
+    table { columns: 2; } td { font-size: 13px; padding: 4px 8px; }
+    td.spot .num { width: 20px; height: 20px; font-size: 11px; }
+    svg rect, svg circle { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
-  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  ul { list-style: none; margin: 8px 0 0; padding: 0; }
-  .item {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 14px 16px; margin-bottom: 8px;
-  }
-  .name { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
-  .note { display: block; font-size: 17px; font-weight: 400; color: var(--muted); }
-  .where {
-    flex: none; background: var(--chip); color: var(--ink); font-weight: 700; font-size: 20px;
-    padding: 8px 14px; border-radius: 999px; white-space: nowrap;
-  }
-  .letter, .boxhead { font-size: 18px; font-weight: 700; color: var(--muted); margin: 20px 4px 8px; }
-  .boxhead { font-size: 26px; color: var(--ink); }
-  .boxwhere { font-size: 18px; font-weight: 400; color: var(--muted); display: block; }
-  .empty { color: var(--muted); padding: 24px 4px; font-size: 22px; }
-  footer { color: var(--muted); font-size: 16px; margin-top: 28px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Pantry Finder</h1>
-  <p class="sub">Find where something is stored. Sample: one shelf unit so far.</p>
+  <h1>Pantry Room Map</h1>
+  <p class="sub">You are standing in the doorway, looking in. Find the number on the map, then read the list below. Not to scale.</p>
 
-  <div class="sticky">
-    <div class="searchrow">
-      <input id="q" type="text" inputmode="search" placeholder="Search" autocomplete="off" autocapitalize="off" aria-label="Search the pantry">
-      <button id="clear" type="button">Clear</button>
-    </div>
-    <div class="tabs">
-      <button id="tab-items" type="button" aria-pressed="true">A to Z</button>
-      <button id="tab-boxes" type="button" aria-pressed="false">By spot</button>
-    </div>
+  <svg id="map" viewBox="0 0 800 800" role="img" aria-label="Floor plan of the pantry room with numbered storage spots"></svg>
+
+  <h2>What is in each spot</h2>
+  <ol class="key" id="key"></ol>
+
+  <div class="lookup">
+    <h2>Looking for something? A to Z</h2>
+    <table id="lookup"></table>
   </div>
-
-  <div id="list"></div>
   <footer>Updated <span id="updated"></span></footer>
 </main>
 
 <script>
 // ---- EDIT THIS PART -------------------------------------------------------
-// One entry per storage spot. "where" says where the box physically sits.
-// Each item is "Name" or "Name | note" (the note shows in smaller text).
+// The map is drawn on an 800 x 800 grid. The door wall is the bottom edge.
+// box: [x, y, width, height]. label: short words shown on the map.
+// find: words for the A to Z list.
 const UPDATED = "December 24, 2026";
-const LOCATIONS = [
-  { name: "Top shelf", where: "Black shelf unit, top", items: [
-    "Serving platters", "Food storage containers"
-  ]},
-  { name: "Middle shelf", where: "Black shelf unit, middle", items: [
-    "Tomato soup | Campbell's", "Green beans | French style, canned", "Beef broth | carton",
-    "Vegetable broth | carton", "Pumpkin | canned, for pie", "Pineapple juice | Dole cans",
-    "Salt | Morton iodized, big box"
-  ]},
-  { name: "Bottom shelf", where: "Black shelf unit, bottom", items: [
-    "Potatoes | whole, canned", "Tomato soup | Campbell's", "Cream of mushroom soup | with roasted garlic",
-    "Evaporated milk | Carnation", "Sloppy Joe sauce", "Cherry pie filling",
-    "Water chestnuts", "Beef barley soup | Progresso", "Pretzel rods | big jars"
-  ]}
+const COLORS = {
+  cans:    ["#f6cfc9", "#b3392b"],
+  pasta:   ["#f8e3a6", "#a8780a"],
+  drinks:  ["#c9def5", "#27609f"],
+  baking:  ["#e2d0f0", "#6d3f98"],
+  snacks:  ["#fbd3ac", "#b85c0c"],
+  kitchen: ["#cfe8d3", "#2f7a41"]
+};
+const ZONES = [
+  { n: 1, color: "kitchen", box: [392, 664, 208, 86], label: ["Foil, wraps", "and bags"],
+    name: "Foil, wraps and bags", where: "On top of the wooden cabinet, left of the door",
+    items: "Aluminum foil, plastic wrap, wax paper, zip bags",
+    find: ["Aluminum foil", "Plastic wrap", "Wax paper", "Zip bags"] },
+  { n: 2, color: "drinks", box: [392, 590, 208, 70], label: ["Wine, liquor"],
+    name: "Wine and liquor", where: "Same wooden cabinet, top and bottom shelf",
+    items: "Wine, liquor, drink mixers. Not sorted.",
+    find: ["Wine and liquor", "Drink mixers"] },
+  { n: 3, color: "drinks", box: [250, 640, 130, 110], label: ["Fridge"],
+    name: "White fridge", where: "Left of the wooden cabinet",
+    items: "Not sorted inside. Bottled juice and drinks on top.",
+    find: [] },
+  { n: 4, color: "cans", box: [50, 529, 170, 95], label: ["Canned food"],
+    name: "Canned food", where: "Inside the wooden wardrobe, left wall",
+    items: "Canned vegetables, canned soup, dry soup mixes",
+    find: ["Canned vegetables", "Canned soup", "Soup mixes (dry)"] },
+  { n: 5, color: "baking", box: [50, 430, 170, 95], label: ["Wardrobe top"],
+    name: "On top of the wardrobe", where: "Top of the wooden wardrobe, left wall",
+    items: "Canned pumpkin, bread crumbs, pretzels, cooking oil, parmesan",
+    find: ["Pumpkin (canned)", "Bread crumbs", "Pretzels", "Cooking oil", "Parmesan cheese"] },
+  { n: 6, color: "pasta", box: [50, 340, 130, 90], label: ["Pasta"],
+    name: "Pasta bin", where: "Clear bin on the floor, right of the wardrobe",
+    items: "Spaghetti, lasagna, bowtie, egg noodles",
+    find: ["Pasta", "Noodles"] },
+  { n: 7, color: "drinks", box: [104, 240, 130, 90], label: ["Juice"],
+    name: "Juice box", where: "Cardboard box on the floor, in front of the closet",
+    items: "Juice boxes, canned pineapple juice",
+    find: ["Juice"] },
+  { n: 8, color: "kitchen", box: [300, 50, 190, 96], label: ["Black cart"],
+    name: "Black cart", where: "Under the window, straight ahead",
+    items: "Top: Tupperware and trays. Middle shelf: K-cup coffee pods, nuts.",
+    find: ["Tupperware", "Trays and platters", "Coffee pods (K-cups)", "Nuts"] },
+  { n: 9, color: "baking", box: [280, 156, 230, 96], label: ["Baking", "supplies"],
+    name: "Baking supplies", where: "Bins on the floor in front of the black cart",
+    items: "Sugar, powdered sugar, brown sugar, baking chips, corn syrup",
+    find: ["Sugar", "Baking chips", "Corn syrup"] },
+  { n: 10, color: "snacks", box: [580, 66, 156, 120], label: ["Snacks,", "candy"],
+    name: "Snacks and candy", where: "Box on the bed, window end",
+    items: "Candy, chocolate, crackers, snack chips",
+    find: ["Candy and chocolate", "Crackers"] },
+  { n: 11, color: "baking", box: [580, 200, 156, 120], label: ["Baking", "mixes"],
+    name: "Baking mixes", where: "White laundry basket on the bed",
+    items: "Bread and muffin mixes, pudding and gelatin boxes",
+    find: ["Baking mixes", "Pudding and gelatin"] },
+  { n: 12, color: "snacks", box: [620, 530, 130, 90], label: ["Chips"],
+    name: "Chips", where: "Bags on the floor at the foot of the bed, right of the door",
+    items: "Tortilla chips and other big bags",
+    find: ["Chips"] }
+];
+// Things in the room that are not storage spots: [x, y, width, height, label]
+const LANDMARKS = [
+  [560, 50, 190, 470, "BED"],
+  [50, 86, 44, 240, "CLOSET"],
+  [110, 50, 150, 110, "Exercise"]
 ];
 // ---------------------------------------------------------------------------
 
-const q = document.getElementById("q");
-const list = document.getElementById("list");
-const tabItems = document.getElementById("tab-items");
-const tabBoxes = document.getElementById("tab-boxes");
-let view = "items";
-
-const all = [];
-for (const loc of LOCATIONS) {
-  for (const raw of loc.items) {
-    const [name, note] = raw.split("|").map(s => s.trim());
-    all.push({ name, note: note || "", loc });
-  }
+const NS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
 }
-all.sort((a, b) => a.name.localeCompare(b.name));
-
-function el(tag, cls, text) {
+function h(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
 }
 
-function row(it, showWhere) {
-  const li = el("li", "item");
-  const name = el("span", "name", it.name);
-  if (it.note) name.appendChild(el("span", "note", it.note));
-  li.appendChild(name);
-  if (showWhere) li.appendChild(el("span", "where", it.loc.name));
-  return li;
+const map = document.getElementById("map");
+
+// Room outline, with a gap in the bottom wall for the door
+map.appendChild(s("path", { d: "M 620 760 H 40 V 40 H 760 V 760 H 740", fill: "none", stroke: "#1c1a17", "stroke-width": 10, "stroke-linecap": "square" }));
+// Window on the top wall
+map.appendChild(s("line", { x1: 300, y1: 40, x2: 640, y2: 40, stroke: "#8fc3ea", "stroke-width": 10 }));
+map.appendChild(s("text", { x: 470, y: 30, "text-anchor": "middle", "font-size": 20, "font-weight": 600 }, "WINDOW"));
+// Door
+map.appendChild(s("path", { d: "M 740 760 V 640 A 120 120 0 0 0 620 760", fill: "none", stroke: "#1c1a17", "stroke-width": 3, "stroke-dasharray": "8 6" }));
+map.appendChild(s("text", { x: 680, y: 792, "text-anchor": "middle", "font-size": 24, "font-weight": 700 }, "DOOR"));
+map.appendChild(s("text", { x: 680, y: 720, "text-anchor": "middle", "font-size": 18, "font-weight": 600 }, "You are"));
+map.appendChild(s("text", { x: 680, y: 742, "text-anchor": "middle", "font-size": 18, "font-weight": 600 }, "here"));
+
+for (const [x, y, w, ht, label] of LANDMARKS) {
+  map.appendChild(s("rect", { x, y, width: w, height: ht, rx: 8, fill: "#eceae4", stroke: "#a9a397", "stroke-width": 2 }));
+  const tall = ht > w * 2;
+  const t = s("text", { x: x + w / 2, y: tall && w < 60 ? y + ht / 2 : y + ht - 16, "text-anchor": "middle", "font-size": 20, "font-weight": 600, fill: "#5a554d" }, label);
+  if (tall && w < 60) t.setAttribute("transform", `rotate(-90 ${x + w / 2} ${y + ht / 2})`), t.setAttribute("dy", 7);
+  map.appendChild(t);
 }
 
-function matches(it, words) {
-  const hay = (it.name + " " + it.note + " " + it.loc.name).toLowerCase();
-  return words.every(w => hay.includes(w));
+const key = document.getElementById("key");
+for (const z of ZONES) {
+  const [fill, edge] = COLORS[z.color];
+  const [x, y, w, ht] = z.box;
+  const g = s("g", { class: "zone", tabindex: 0, role: "link", "aria-label": `${z.n}: ${z.name}` });
+  g.appendChild(s("rect", { x, y, width: w, height: ht, rx: 10, fill, stroke: edge, "stroke-width": 4 }));
+  g.appendChild(s("circle", { cx: x + 30, cy: y + 30, r: 23, fill: "#1c1a17" }));
+  g.appendChild(s("text", { x: x + 30, y: y + 39, "text-anchor": "middle", "font-size": 26, "font-weight": 700, style: "fill:#fff" }, z.n));
+  const lines = z.label, oneRow = w >= 180 && lines.length === 1;
+  lines.forEach((line, i) => {
+    const tx = oneRow || lines.length > 1 && w >= 180 ? x + 60 : x + 10;
+    const ty = oneRow ? y + 38 : (w >= 180 ? y + 26 + i * 24 : y + 76 + i * 23);
+    g.appendChild(s("text", { x: tx, y: ty, "font-size": 20, "font-weight": 700 }, line));
+  });
+  const go = () => {
+    const li = document.getElementById("spot-" + z.n);
+    document.querySelectorAll(".key li.hit").forEach(e => e.classList.remove("hit"));
+    li.classList.add("hit");
+    li.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  g.addEventListener("click", go);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  map.appendChild(g);
+
+  const li = h("li");
+  li.id = "spot-" + z.n;
+  li.style.borderLeftColor = edge;
+  li.appendChild(h("span", "num", z.n));
+  const body = h("span");
+  body.appendChild(h("span", "kname", z.name));
+  body.appendChild(h("span", "kwhere", z.where));
+  body.appendChild(h("span", "kitems", z.items));
+  li.appendChild(body);
+  key.appendChild(li);
 }
 
-function render() {
-  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = all.filter(it => matches(it, words));
-  list.textContent = "";
-  if (!found.length) {
-    list.appendChild(el("p", "empty", "Nothing found. Try a shorter word."));
-    return;
-  }
-  if (view === "items") {
-    let letter = "", ul;
-    for (const it of found) {
-      const first = it.name[0].toUpperCase();
-      if (first !== letter) {
-        letter = first;
-        list.appendChild(el("div", "letter", letter));
-        ul = list.appendChild(el("ul"));
-      }
-      ul.appendChild(row(it, true));
-    }
-  } else {
-    for (const loc of LOCATIONS) {
-      const inBox = found.filter(it => it.loc === loc);
-      if (!inBox.length) continue;
-      const head = el("div", "boxhead", loc.name);
-      head.appendChild(el("span", "boxwhere", loc.where));
-      list.appendChild(head);
-      const ul = list.appendChild(el("ul"));
-      for (const it of inBox) ul.appendChild(row(it, false));
-    }
-  }
+const rows = [];
+for (const z of ZONES) for (const f of z.find) rows.push([f, z]);
+rows.sort((a, b) => a[0].localeCompare(b[0]));
+const table = document.getElementById("lookup");
+for (const [name, z] of rows) {
+  const tr = h("tr");
+  tr.appendChild(h("td", "", name));
+  const td = h("td", "spot", z.name === name ? "" : z.label.join(" "));
+  td.appendChild(h("span", "num", z.n));
+  tr.appendChild(td);
+  table.appendChild(tr);
 }
-
-function setView(v) {
-  view = v;
-  tabItems.setAttribute("aria-pressed", v === "items");
-  tabBoxes.setAttribute("aria-pressed", v === "boxes");
-  render();
-}
-
-q.addEventListener("input", render);
-document.getElementById("clear").addEventListener("click", () => { q.value = ""; render(); q.focus(); });
-tabItems.addEventListener("click", () => setView("items"));
-tabBoxes.addEventListener("click", () => setView("boxes"));
 document.getElementById("updated").textContent = UPDATED;
-render();
 </script>
 </body>
 </html>
