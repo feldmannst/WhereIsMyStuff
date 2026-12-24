@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantry Finder</title>
+<meta name="claude:search" content="A pantry finder page: a large-print list of food items and the numbered box or shelf where each one is stored. Type in the search box or scroll the alphabetical list, or switch to see what is inside each box. A simple home inventory or pantry location list for a phone.">
+<style>
+  :root {
+    --bg: #fbf8f1; --card: #ffffff; --ink: #1c1a17; --muted: #5f5a52;
+    --line: #ddd6c8; --accent: #1f5f4a; --accent-ink: #ffffff; --chip: #e6f0ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614; --card: #22201d; --ink: #f3efe6; --muted: #b3ab9d;
+      --line: #3a3732; --accent: #7fd1b0; --accent-ink: #10231c; --chip: #23382f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 20px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 32px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 18px; }
+  .sticky { position: sticky; top: 0; background: var(--bg); padding: 8px 0 12px; z-index: 2; }
+  .searchrow { display: flex; gap: 8px; }
+  #q {
+    flex: 1; min-width: 0; font: inherit; font-size: 24px; padding: 14px 16px;
+    border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+  }
+  #q:focus { outline: none; border-color: var(--accent); }
+  #clear {
+    font: inherit; font-size: 20px; font-weight: 600; padding: 0 18px; border-radius: 12px;
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .tabs { display: flex; gap: 8px; margin-top: 10px; }
+  .tabs button {
+    flex: 1; font: inherit; font-weight: 600; padding: 12px 8px; border-radius: 12px;
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 8px;
+  }
+  .name { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+  .note { display: block; font-size: 17px; font-weight: 400; color: var(--muted); }
+  .where {
+    flex: none; background: var(--chip); color: var(--ink); font-weight: 700; font-size: 20px;
+    padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .letter, .boxhead { font-size: 18px; font-weight: 700; color: var(--muted); margin: 20px 4px 8px; }
+  .boxhead { font-size: 26px; color: var(--ink); }
+  .boxwhere { font-size: 18px; font-weight: 400; color: var(--muted); display: block; }
+  .empty { color: var(--muted); padding: 24px 4px; font-size: 22px; }
+  footer { color: var(--muted); font-size: 16px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pantry Finder</h1>
+  <p class="sub">Find where something is stored. Sample list, not the real pantry yet.</p>
+
+  <div class="sticky">
+    <div class="searchrow">
+      <input id="q" type="text" inputmode="search" placeholder="Search" autocomplete="off" autocapitalize="off" aria-label="Search the pantry">
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <div class="tabs">
+      <button id="tab-items" type="button" aria-pressed="true">A to Z</button>
+      <button id="tab-boxes" type="button" aria-pressed="false">By box</button>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <footer>Updated <span id="updated"></span></footer>
+</main>
+
+<script>
+// ---- EDIT THIS PART -------------------------------------------------------
+// One entry per storage spot. "where" says where the box physically sits.
+// Each item is "Name" or "Name | note" (the note shows in smaller text).
+const UPDATED = "December 24, 2026";
+const LOCATIONS = [
+  { name: "Shelf 1", where: "Metal shelf, top", items: [
+    "Canned tomatoes", "Tomato sauce", "Canned corn", "Green beans | canned",
+    "Chicken noodle soup", "Cream of mushroom soup", "Chicken broth"
+  ]},
+  { name: "Box 1", where: "Floor, left of the door", items: [
+    "Spaghetti", "Elbow macaroni", "Egg noodles", "White rice", "Instant mashed potatoes"
+  ]},
+  { name: "Box 2", where: "Floor, under the window", items: [
+    "Flour", "Sugar", "Brown sugar", "Baking powder", "Cake mix", "Chocolate chips"
+  ]},
+  { name: "Box 3", where: "On top of Box 2", items: [
+    "Crackers", "Granola bars", "Popcorn", "Peanut butter", "Jelly | grape and strawberry"
+  ]},
+  { name: "Box 4", where: "Back corner", items: [
+    "Paper towels", "Napkins", "Foil", "Zip bags | gallon and sandwich"
+  ]}
+];
+// ---------------------------------------------------------------------------
+
+const q = document.getElementById("q");
+const list = document.getElementById("list");
+const tabItems = document.getElementById("tab-items");
+const tabBoxes = document.getElementById("tab-boxes");
+let view = "items";
+
+const all = [];
+for (const loc of LOCATIONS) {
+  for (const raw of loc.items) {
+    const [name, note] = raw.split("|").map(s => s.trim());
+    all.push({ name, note: note || "", loc });
+  }
+}
+all.sort((a, b) => a.name.localeCompare(b.name));
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function row(it, showWhere) {
+  const li = el("li", "item");
+  const name = el("span", "name", it.name);
+  if (it.note) name.appendChild(el("span", "note", it.note));
+  li.appendChild(name);
+  if (showWhere) li.appendChild(el("span", "where", it.loc.name));
+  return li;
+}
+
+function matches(it, words) {
+  const hay = (it.name + " " + it.note + " " + it.loc.name).toLowerCase();
+  return words.every(w => hay.includes(w));
+}
+
+function render() {
+  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = all.filter(it => matches(it, words));
+  list.textContent = "";
+  if (!found.length) {
+    list.appendChild(el("p", "empty", "Nothing found. Try a shorter word."));
+    return;
+  }
+  if (view === "items") {
+    let letter = "", ul;
+    for (const it of found) {
+      const first = it.name[0].toUpperCase();
+      if (first !== letter) {
+        letter = first;
+        list.appendChild(el("div", "letter", letter));
+        ul = list.appendChild(el("ul"));
+      }
+      ul.appendChild(row(it, true));
+    }
+  } else {
+    for (const loc of LOCATIONS) {
+      const inBox = found.filter(it => it.loc === loc);
+      if (!inBox.length) continue;
+      const head = el("div", "boxhead", loc.name);
+      head.appendChild(el("span", "boxwhere", loc.where));
+      list.appendChild(head);
+      const ul = list.appendChild(el("ul"));
+      for (const it of inBox) ul.appendChild(row(it, false));
+    }
+  }
+}
+
+function setView(v) {
+  view = v;
+  tabItems.setAttribute("aria-pressed", v === "items");
+  tabBoxes.setAttribute("aria-pressed", v === "boxes");
+  render();
+}
+
+q.addEventListener("input", render);
+document.getElementById("clear").addEventListener("click", () => { q.value = ""; render(); q.focus(); });
+tabItems.addEventListener("click", () => setView("items"));
+tabBoxes.addEventListener("click", () => setView("boxes"));
+document.getElementById("updated").textContent = UPDATED;
+render();
+</script>
+</body>
+</html>
