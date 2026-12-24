@@ -87,7 +87,9 @@ const COLORS = {
   drinks:  ["#c9def5", "#27609f"],
   baking:  ["#e2d0f0", "#6d3f98"],
   snacks:  ["#fbd3ac", "#b85c0c"],
-  kitchen: ["#cfe8d3", "#2f7a41"]
+  kitchen: ["#cfe8d3", "#2f7a41"],
+  sauces:  ["#c8ebe6", "#1f7a70"],
+  misc:    ["#e4e1da", "#6b665d"]
 };
 const ZONES = [
   { n: 1, color: "kitchen", box: [392, 664, 208, 86], label: ["Foil, wraps", "and bags"],
@@ -134,10 +136,14 @@ const ZONES = [
     name: "Baking mixes", where: "White laundry basket on the bed",
     items: "Bread and muffin mixes, pudding and gelatin boxes",
     find: ["Baking mixes", "Pudding and gelatin"] },
-  { n: 12, color: "snacks", box: [620, 530, 130, 90], label: ["Chips"],
-    name: "Chips", where: "Bags on the floor at the foot of the bed, right of the door",
-    items: "Tortilla chips and other big bags",
-    find: ["Chips"] }
+  { n: 12, color: "misc", box: [620, 530, 130, 90], label: ["New", "groceries"],
+    name: "New groceries", where: "Bags on the floor at the foot of the bed, right of the door",
+    items: "Recent shopping, not sorted yet. Some chips.",
+    find: [] },
+  { n: 13, color: "sauces", box: [480, 490, 130, 90], label: ["Condiments"],
+    name: "Condiments", where: "Box on the floor, left of the new groceries bags",
+    items: "Ranch, ketchup and other sauces",
+    find: ["Condiments", "Ketchup", "Ranch dressing"] }
 ];
 // Things in the room that are not storage spots: [x, y, width, height, label]
 const LANDMARKS = [
