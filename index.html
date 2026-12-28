@@ -20,7 +20,26 @@
   .sub { color: var(--muted); margin: 0 0 14px; font-size: 18px; }
   svg { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
   svg text { font-family: inherit; fill: var(--ink); }
-  .zone { cursor: pointer; }
+  .zone { cursor: pointer; transition: opacity .15s; }
+  svg.searching .zone { opacity: .22; }
+  svg.searching .zone.match { opacity: 1; }
+  svg.searching .zone.match rect { stroke-width: 9; }
+  .search { margin: 0 0 14px; }
+  .search label { display: block; font-weight: 700; font-size: 22px; margin-bottom: 6px; }
+  .searchrow { display: flex; gap: 8px; }
+  .search input {
+    flex: 1; min-width: 0; font: inherit; font-size: 24px; padding: 12px 14px; color: var(--ink);
+    background: var(--card); border: 3px solid var(--ink); border-radius: 12px;
+  }
+  .search button { font: inherit; color: var(--ink); cursor: pointer; }
+  #clear { font-weight: 700; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  #results { list-style: none; margin: 8px 0 0; padding: 0; }
+  #results button {
+    display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; background: var(--card);
+    border: 1px solid var(--line); border-left-width: 10px; border-radius: 12px; padding: 10px 14px; margin-bottom: 6px;
+  }
+  #results .none { color: var(--muted); padding: 6px 2px; }
+  mark { background: #ffe58a; color: inherit; border-radius: 3px; }
   ol.key { list-style: none; margin: 0; padding: 0; }
   .key li {
     display: flex; gap: 14px; align-items: flex-start; background: var(--card);
@@ -52,6 +71,7 @@
     .num { width: 24px; height: 24px; font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .kname { font-size: 14px; } .kwhere, .kitems { font-size: 11px; }
     .lookup { break-before: page; }
+    .search { display: none; }
     td { font-size: 13px; padding: 1px 8px; } footer { margin-top: 4px; }
     td.spot .num { width: 20px; height: 20px; font-size: 11px; }
     svg rect, svg circle { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -62,6 +82,15 @@
 <main>
   <h1>Pantry Room Map</h1>
   <p class="sub">You are standing in the doorway, looking in. Find the number on the map, then read the list below. Not to scale.</p>
+
+  <form class="search" id="search" role="search">
+    <label for="q">Search for something</label>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="Try: ketchup" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="clear" hidden>Clear</button>
+    </div>
+    <ul id="results" aria-live="polite"></ul>
+  </form>
 
   <svg id="map" viewBox="0 0 800 800" role="img" aria-label="Floor plan of the pantry room with numbered storage spots"></svg>
 
@@ -208,6 +237,7 @@ for (const z of ZONES) {
     li.classList.add("hit");
     li.scrollIntoView({ behavior: "smooth", block: "center" });
   };
+  z.g = g; z.go = go;
   g.addEventListener("click", go);
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   map.appendChild(g);
@@ -237,6 +267,64 @@ for (const [name, z] of rows) {
   table.appendChild(tr);
 }
 document.getElementById("updated").textContent = UPDATED;
+
+// ---- Search ---------------------------------------------------------------
+const q = document.getElementById("q"), results = document.getElementById("results"), clearBtn = document.getElementById("clear");
+let matches = [];
+function marked(cls, text, words) {
+  const e = h("span", cls), low = text.toLowerCase();
+  let i = 0;
+  while (i < text.length) {
+    let at = -1, len = 0;
+    for (const w of words) {
+      const p = low.indexOf(w, i);
+      if (p !== -1 && (at === -1 || p < at)) { at = p; len = w.length; }
+    }
+    if (at === -1) break;
+    e.appendChild(document.createTextNode(text.slice(i, at)));
+    e.appendChild(h("mark", "", text.slice(at, at + len)));
+    i = at + len;
+  }
+  e.appendChild(document.createTextNode(text.slice(i)));
+  return e;
+}
+function search() {
+  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  clearBtn.hidden = !q.value;
+  results.textContent = "";
+  matches = !words.length ? [] : ZONES.filter(z => {
+    const hay = [z.name, z.where, z.items, ...z.find, ...z.label].join(" ").toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+  map.classList.toggle("searching", words.length > 0);
+  for (const z of ZONES) z.g.classList.toggle("match", matches.includes(z));
+  if (!words.length) return;
+  if (!matches.length) {
+    results.appendChild(h("li", "none", "Nothing found. Try a shorter word, like \"sugar\" instead of \"sugars\"."));
+    return;
+  }
+  for (const z of matches) {
+    const li = h("li"), b = h("button");
+    b.type = "button";
+    b.style.borderLeftColor = COLORS[z.color][1];
+    b.appendChild(h("span", "num", z.n));
+    const body = h("span");
+    body.appendChild(marked("kname", z.name, words));
+    body.appendChild(marked("kwhere", z.where, words));
+    body.appendChild(marked("kitems", z.items, words));
+    b.appendChild(body);
+    b.addEventListener("click", z.go);
+    li.appendChild(b);
+    results.appendChild(li);
+  }
+}
+q.addEventListener("input", search);
+clearBtn.addEventListener("click", () => { q.value = ""; search(); q.focus(); });
+document.getElementById("search").addEventListener("submit", e => {
+  e.preventDefault();
+  if (matches.length === 1) { q.blur(); matches[0].go(); }
+  else if (matches.length) { q.blur(); map.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
 </script>
 </body>
 </html>
